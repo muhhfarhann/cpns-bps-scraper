@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Data Pendaftar CPNS BPS 2026 — Scraper Data Publik</title>
+  <meta name="description" content="Dashboard data publik pendaftar CPNS Badan Pusat Statistik 2026: jumlah pelamar, submit, formasi, dan sebaran lokasi.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b6bb3'/%3E%3Ctext x='16' y='22' font-family='Arial' font-size='16' font-weight='700' text-anchor='middle' fill='%23fff'%3EB%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <div>
+        <p class="eyebrow">Scraper data publik · SSCASN BKN + CASN BPS</p>
+        <h1>Pendaftar CPNS BPS 2026</h1>
+        <p class="sub" id="meta">Memuat data…</p>
+      </div>
+      <button id="refresh" type="button">Scrape ulang</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="alert" class="alert" hidden></div>
+    <section class="cards" id="cards" aria-label="Ringkasan"></section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Jumlah pelamar &amp; submit BPS</h2>
+        <span class="pill" id="pelamar-waktu">—</span>
+      </div>
+      <p class="note" id="pelamar-catatan"></p>
+      <div class="table-wrap" id="pelamar-box"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Peringkat nasional per instansi</h2>
+      <p class="note" id="nasional-note"></p>
+      <div class="table-wrap" id="nasional"></div>
+    </section>
+
+    <div class="grid2">
+      <section class="panel">
+        <h2>Formasi per jabatan</h2>
+        <div class="table-wrap" id="jabatan"></div>
+      </section>
+      <section class="panel">
+        <h2>Jenis formasi</h2>
+        <div class="table-wrap" id="jenis"></div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <h2>Sebaran formasi per lokasi</h2>
+      <div class="table-wrap" id="lokasi"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Rincian formasi BPS</h2>
+        <input id="filter" type="search" placeholder="Cari jabatan atau lokasi…" autocomplete="off">
+        <select id="jabatanFilter" aria-label="Filter jabatan"></select>
+      </div>
+      <p class="note" id="rincian-note"></p>
+      <div class="table-wrap tall" id="rincian"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Sumber data &amp; verifikasi</h2>
+      <div id="sumber"></div>
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    <p>Hanya memakai endpoint publik resmi. Tanpa login, tanpa bypass keamanan, tanpa data pribadi pelamar.</p>
+  </footer>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "name": "cpns-bps-scraper",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Website scraper data publik CPNS BPS 2026 (SSCASN BKN + CASN BPS)",
+  "scripts": {
+    "start": "node server.js",
+    "test:ui": "node test-ui.mjs",
+    "scrape": "node -e \"import('./scraper.js').then(m => m.scrapeAll()).then(d => console.log(JSON.stringify({generatedAt:d.generatedAt, formasi:d.formasi&&d.formasi.total, pelamar:d.pelamar&&d.pelamar.bps, errors:d.errors}, null, 2)))\""
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.0"
+  }
+}
