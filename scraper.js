@@ -53,6 +53,19 @@ export async function scrapeBknFormasi() {
   const bps = all.filter(
     (r) => /badan pusat statistik/i.test(r.instansi || '') && /cpns/i.test(r.jenis_pengadaan || '')
   );
+
+  // Agregat formasi per instansi (seluruh instansi, bukan hanya BPS).
+  const instansiMap = new Map();
+  for (const r of all) {
+    if (!/cpns/i.test(r.jenis_pengadaan || '')) continue;
+    const key = r.instansi || '-';
+    const cur = instansiMap.get(key) || { nama: key, total: 0, baris: 0 };
+    cur.total += Number(r.jumlah) || 0;
+    cur.baris += 1;
+    instansiMap.set(key, cur);
+  }
+  const byInstansi = [...instansiMap.values()].sort((a, b) => b.total - a.total);
+  const totalNasional = byInstansi.reduce((a, x) => a + x.total, 0);
   if (!bps.length) throw new Error('Data formasi BPS tidak ditemukan di event ' + event.nama_event);
 
   const rows = bps.map((r) => ({
@@ -104,6 +117,12 @@ export async function scrapeBknFormasi() {
     totalFormasiNasional: all.length,
     jumlahLokasi: new Set(rows.map((r) => r.lokasi)).size,
     jumlahPendidikan: pendidikanSet.size,
+    nasional: {
+      jumlahInstansi: byInstansi.length,
+      totalFormasi: totalNasional,
+      totalBaris: all.length,
+      byInstansi,
+    },
     byJabatan: group('jabatan'),
     byJenis: group('jenis'),
     byLokasi: group('lokasi'),

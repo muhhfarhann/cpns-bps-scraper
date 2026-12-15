@@ -83,20 +83,22 @@ function renderNasional(d) {
     box.innerHTML = '';
     return;
   }
-  note.textContent = `Total ${fmt(p.nasional.totalPelamar)} pelamar dan ${fmt(p.nasional.totalSubmit)} submit di ${fmt(p.nasional.jumlahInstansi)} instansi. Kolom "Rekomendasi %" = submit dari pelamar di instansi itu.`;
+  note.textContent = `Total ${fmt(p.nasional.totalPelamar)} pelamar dan ${fmt(p.nasional.totalSubmit)} submit di ${fmt(p.nasional.jumlahInstansi)} instansi. Kolom "Rekomendasi %" = submit dari pelamar di instansi itu. Kolom "Formasi" = total formasi CPNS instansi itu.`;
   const totalPelamar = p.nasional.totalPelamar || 0;
+  const formasiMap = new Map((d.formasi && d.formasi.nasional && d.formasi.nasional.byInstansi ? d.formasi.nasional.byInstansi : []).map((x) => [x.nama, x.total]));
   const rows = p.nasional.instansi.map((a, i) => ({
     cls: /badan pusat statistik/i.test(a.nama) ? 'highlight' : '',
     cells: [
       String(i + 1),
       esc(a.nama),
+      fmt(formasiMap.get(a.nama)),
       fmt(a.pelamar),
       totalPelamar > 0 ? ((a.pelamar / totalPelamar) * 100).toFixed(1) + '%' : '–',
       fmt(a.submit),
       a.pelamar > 0 ? ((a.submit / a.pelamar) * 100).toFixed(1) + '%' : '–',
     ],
   }));
-  box.innerHTML = simpleTable(['#', 'Instansi', 'Pelamar', '% Pelamar', 'Submit', 'Rekomendasi %'], rows, { numFrom: 2 });
+  box.innerHTML = simpleTable(['#', 'Instansi', 'Formasi', 'Pelamar', '% Pelamar', 'Submit', 'Rekomendasi %'], rows, { numFrom: 2 });
 }
 
 function renderFormasi(d) {

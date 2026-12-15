@@ -41,6 +41,7 @@ function buildReport(data) {
   const total = data.pelamar?.nasional?.totalPelamar || 0;
   const totalSubmit = data.pelamar?.nasional?.totalSubmit || 0;
   const instansi = data.pelamar?.nasional?.instansi || [];
+  const formasiMap = new Map((data.formasi?.nasional?.byInstansi || []).map((x) => [x.nama, x.total]));
 
   // Model: match tiap instance terhadap profil agregat web.
   const matches = matchInstances(data);
@@ -50,6 +51,7 @@ function buildReport(data) {
     return {
       no: i + 1,
       nama: a.nama,
+      formasi: formasiMap.get(a.nama) || null,
       pelamar: a.pelamar,
       submit: a.submit,
       percentPelamar: total > 0 ? (a.pelamar / total) * 100 : null,
@@ -86,10 +88,10 @@ function printReport(r) {
   console.log(`TOTAL: ${fmt(r.totalPelamar)} pelamar · ${fmt(r.totalSubmit)} submit · ${fmt(r.totalInstansi)} instansi`);
   console.log('');
   console.log('PERBANDINGAN INSTANSI (rekomendasi % = submit/pelamar):');
-  console.log('# | Instansi | Pelamar | % Pelamar | Submit | Rekomendasi % | Match%');
+  console.log('# | Instansi | Formasi | Pelamar | % Pelamar | Submit | Rekomendasi % | Match%');
   for (const x of r.rows) {
     console.log(
-      `${x.no} | ${x.nama} | ${fmt(x.pelamar)} | ${pctOf(x.pelamar, r.totalPelamar)} | ${fmt(x.submit)} | ${pct(x.rekomendasi)} | ${pct(x.matchPercent)}`
+      `${x.no} | ${x.nama} | ${fmt(x.formasi)} | ${fmt(x.pelamar)} | ${pctOf(x.pelamar, r.totalPelamar)} | ${fmt(x.submit)} | ${pct(x.rekomendasi)} | ${pct(x.matchPercent)}`
     );
   }
   console.log('');
