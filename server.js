@@ -127,3 +127,8 @@ const server = http.createServer(async (req, res) => {
 server.listen(PORT, () => {
   console.log(`Server berjalan di http://localhost:${PORT}`);
 });
+
+// Refresh data otomatis di background setiap TTL.
+setInterval(() => {
+  getData(true).catch(() => {});
+}, TTL_MS);

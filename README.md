@@ -37,6 +37,14 @@ npm run test:ui
 
 Skrip `test-ui.mjs` membuka dashboard di Chrome headless (channel `chrome`), mengecek angka, tabel, filter, tombol scrape ulang, dan tampilan ponsel. Tangkapan layar disimpan di `screenshots/`.
 
+## Analisis instansi & model matching
+
+`npm run analyze` (atau `node analyze-instances.mjs`) mengambil data real-time, lalu mencetak perbandingan semua instansi (pelamar, % pelamar, submit, rekomendasi % = submit/pelamar) dan hasil model machine learning (k-Nearest Neighbors, ditulis sendiri di `ml-model.js`) untuk matching profil. Output JSON tersimpan di `data/analysis.json`.
+
+## Data real-time
+
+Dashboard mengambil data dari `/api/data` dan mengulangnya otomatis tiap 60 detik. Server juga meng-refresh cache di background setiap 10 menit (TTL).
+
 ## Batas etika
 
 - Hanya endpoint publik. Tidak ada login, tidak ada bypass keamanan, tidak ada pemalsuan token.

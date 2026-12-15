@@ -7,6 +7,7 @@
   "scripts": {
     "start": "node server.js",
     "test:ui": "node test-ui.mjs",
+    "analyze": "node analyze-instances.mjs",
     "scrape": "node -e \"import('./scraper.js').then(m => m.scrapeAll()).then(d => console.log(JSON.stringify({generatedAt:d.generatedAt, formasi:d.formasi&&d.formasi.total, pelamar:d.pelamar&&d.pelamar.bps, errors:d.errors}, null, 2)))\""
   },
   "engines": {

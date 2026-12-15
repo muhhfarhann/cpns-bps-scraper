@@ -82,12 +82,20 @@ function renderNasional(d) {
     box.innerHTML = '';
     return;
   }
-  note.textContent = `Total ${fmt(p.nasional.totalPelamar)} pelamar dan ${fmt(p.nasional.totalSubmit)} submit di ${fmt(p.nasional.jumlahInstansi)} instansi. Baris BPS ditandai.`;
+  note.textContent = `Total ${fmt(p.nasional.totalPelamar)} pelamar dan ${fmt(p.nasional.totalSubmit)} submit di ${fmt(p.nasional.jumlahInstansi)} instansi. Kolom "Rekomendasi %" = submit dari pelamar di instansi itu.`;
+  const totalPelamar = p.nasional.totalPelamar || 0;
   const rows = p.nasional.instansi.map((a, i) => ({
     cls: /badan pusat statistik/i.test(a.nama) ? 'highlight' : '',
-    cells: [String(i + 1), esc(a.nama), fmt(a.pelamar), fmt(a.submit)],
+    cells: [
+      String(i + 1),
+      esc(a.nama),
+      fmt(a.pelamar),
+      totalPelamar > 0 ? ((a.pelamar / totalPelamar) * 100).toFixed(1) + '%' : '–',
+      fmt(a.submit),
+      a.pelamar > 0 ? ((a.submit / a.pelamar) * 100).toFixed(1) + '%' : '–',
+    ],
   }));
-  box.innerHTML = simpleTable(['#', 'Instansi', 'Pelamar', 'Submit'], rows, { numFrom: 2 });
+  box.innerHTML = simpleTable(['#', 'Instansi', 'Pelamar', '% Pelamar', 'Submit', 'Rekomendasi %'], rows, { numFrom: 2 });
 }
 
 function renderFormasi(d) {
@@ -251,3 +259,6 @@ async function load(force = false) {
 $('refresh').addEventListener('click', () => load(true));
 $('filter').addEventListener('input', renderRincian);
 load(false);
+
+// Data real-time: muat data ulang otomatis tiap 60 detik.
+setInterval(() => { load(false); }, 60000);

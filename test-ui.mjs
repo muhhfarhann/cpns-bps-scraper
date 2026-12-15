@@ -42,6 +42,10 @@ const pelamarText = (await page.locator('#pelamar-box').innerText()).replace(/\s
 check('Tabel pelamar berisi submit 63.441', pelamarText.includes('63.441'));
 check('Tabel pelamar berisi belum submit 58.383', pelamarText.includes('58.383'));
 const nasionalRows = await page.locator('#nasional tbody tr').count();
+const nasionalHead = (await page.locator('#nasional thead').innerText()).replace(/\s+/g, ' ');
+check('Tabel nasional punya kolom % Pelamar & Rekomendasi %', nasionalHead.includes('% Pelamar') && nasionalHead.includes('Rekomendasi %'), nasionalHead);
+const firstRowText = (await page.locator('#nasional tbody tr').first().innerText()).replace(/\s+/g, ' ');
+check('Baris instansi pertama punya % pelamar & rekomendasi', firstRowText.includes('15.8%') && firstRowText.includes('52.9%'), firstRowText);
 check('Tabel peringkat nasional 23 baris', nasionalRows === 23, `${nasionalRows} baris`);
 const bpsRow = page.locator('#nasional tbody tr.highlight');
 check('Baris BPS ditandai di tabel nasional', (await bpsRow.count()) === 1, (await bpsRow.innerText()).replace(/\s+/g, ' '));
