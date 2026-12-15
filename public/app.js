@@ -12,6 +12,7 @@ const timeFmt = (iso) => {
 };
 
 let state = null;
+let apiAvailable = null; // null = belum diketahui, false = mode statis (tanpa backend)
 
 function card(label, value, hint, primary = false) {
   return `<article class="card ${primary ? 'primary' : ''}">
@@ -235,24 +236,38 @@ async function load(force = false) {
   btn.textContent = force ? 'Menyela data…' : 'Memuat…';
   try {
     let data = null;
-    try {
-      const res = await fetch(force ? '/api/scrape' : '/api/data', { method: force ? 'POST' : 'GET' });
-      if (res.ok) data = await res.json();
-    } catch {
-      // abaikan, lalu coba fallback data statis
+    // Jika backend tersedia (mode server lokal), gunakan API.
+    if (apiAvailable !== false) {
+      try {
+        const res = await fetch(force ? '/api/scrape' : '/api/data', { method: force ? 'POST' : 'GET' });
+        if (res.ok) {
+          data = await res.json();
+          apiAvailable = true;
+        } else if (res.status === 404) {
+          // Deployment statis (mis. Vercel): tidak ada backend.
+          apiAvailable = false;
+        }
+      } catch {
+        // abaikan, lalu coba fallback data statis
+      }
     }
-    if (!data && !force) {
+    // Fallback data statis (selalu dicoba bila API tidak menghasilkan data).
+    if (!data) {
       const r2 = await fetch('/data.json');
       if (r2.ok) data = await r2.json();
     }
     if (!data) throw new Error('Data tidak tersedia');
     render(data);
+    // Pada mode statis, tombol tidak memicu scrape sungguhan.
+    if (apiAvailable === false) {
+      btn.title = 'Scrape ulang hanya tersedia saat menjalankan server lokal; data statis dimuat ulang.';
+    }
   } catch (err) {
     $('alert').hidden = false;
     $('alert').textContent = 'Gagal memuat data: ' + err.message;
   } finally {
     btn.disabled = false;
-    btn.textContent = 'Scrape ulang';
+    btn.textContent = apiAvailable === false ? 'Muat ulang data' : 'Scrape ulang';
   }
 }
 
