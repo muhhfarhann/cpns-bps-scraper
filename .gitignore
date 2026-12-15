@@ -2,3 +2,5 @@ node_modules/
 data/cache.json
 screenshots/
 *.log
+.env.local
+.vercel/

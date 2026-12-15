@@ -226,9 +226,19 @@ async function load(force = false) {
   btn.disabled = true;
   btn.textContent = force ? 'Menyela data…' : 'Memuat…';
   try {
-    const res = await fetch(force ? '/api/scrape' : '/api/data', { method: force ? 'POST' : 'GET' });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    render(await res.json());
+    let data = null;
+    try {
+      const res = await fetch(force ? '/api/scrape' : '/api/data', { method: force ? 'POST' : 'GET' });
+      if (res.ok) data = await res.json();
+    } catch {
+      // abaikan, lalu coba fallback data statis
+    }
+    if (!data && !force) {
+      const r2 = await fetch('/data.json');
+      if (r2.ok) data = await r2.json();
+    }
+    if (!data) throw new Error('Data tidak tersedia');
+    render(data);
   } catch (err) {
     $('alert').hidden = false;
     $('alert').textContent = 'Gagal memuat data: ' + err.message;
