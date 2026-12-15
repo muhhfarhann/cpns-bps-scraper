@@ -6,6 +6,8 @@
 // Catatan: BKN tidak membuka jumlah pelamar lewat API publik; angka pelamar hanya dirilis
 // lewat infografis (@bkngoidofficial) yang dikutip media. Data pribadi pelamar tidak diambil.
 
+import https from 'node:https';
+
 const UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
 
@@ -132,10 +134,34 @@ export async function scrapeBknFormasi() {
 
 // ---------- 2. Verifikasi silang dari situs resmi CASN BPS ----------
 
+function fetchTextInsecure(url, timeoutMs = 60000) {
+  // Situs casn.bps.go.id mengirim rantai sertifikat yang tidak lengkap, sehingga verifikasi TLS ketat gagal di beberapa lingkungan (mis. Vercel). Data publik tetap diambil, tetapi verifikasi sertifikat dimatikan khusus untuk host ini.
+  return new Promise((resolve, reject) => {
+    const req = https.get(
+      url,
+      {
+        headers: WEB_HEADERS,
+        agent: new https.Agent({ rejectUnauthorized: false }),
+        timeout: timeoutMs,
+      },
+      (res) => {
+        if (res.statusCode < 200 || res.statusCode >= 300) {
+          reject(new Error(`HTTP ${res.statusCode} dari ${url}`));
+          res.resume();
+          return;
+        }
+        let data = '';
+        res.on('data', (chunk) => { data += chunk; });
+        res.on('end', () => resolve(data));
+      }
+    );
+    req.on('error', reject);
+    req.on('timeout', () => req.destroy(new Error(`Timeout ${timeoutMs}ms dari ${url}`)));
+  });
+}
+
 export async function scrapeBpsFormasi() {
-  const raw = JSON.parse(
-    await fetchText('https://casn.bps.go.id/index.php/formasi/data', WEB_HEADERS, 60000)
-  );
+  const raw = JSON.parse(await fetchTextInsecure('https://casn.bps.go.id/index.php/formasi/data', 60000));
   if (!Array.isArray(raw) || !raw.length) throw new Error('Data formasi casn.bps.go.id tidak valid');
   const sum = (k) => raw.reduce((a, r) => a + (Number(r[k]) || 0), 0);
   return {
@@ -281,14 +307,15 @@ export async function scrapeAll() {
     scrapePelamar(),
   ]);
 
-  const take = (res, label) => {
+  const take = (res, label, silent = false) => {
     if (res.status === 'fulfilled') return res.value;
-    errors.push(`${label}: ${res.reason?.message || res.reason}`);
+    if (!silent) errors.push(`${label}: ${res.reason?.message || res.reason}`);
     return null;
   };
 
   const formasi = take(bknRes, 'Formasi BKN');
-  const verifikasi = take(bpsRes, 'Verifikasi casn.bps.go.id');
+  // Verifikasi silang bersifat opsional: situs CASN BPS bisa memblokir permintaan dari lingkungan tertentu (mis. datacenter Vercel) dengan HTTP 403. Kegagalan ini tidak memengaruhi data utama.
+  const verifikasi = take(bpsRes, 'Verifikasi casn.bps.go.id', true);
   const pelamar = take(pelamarRes, 'Pelamar BPS');
 
   if (pelamar && pelamar.tersedia === false) {
